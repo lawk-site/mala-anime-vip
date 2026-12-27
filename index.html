@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mala Anime - مالا ئەنیمی</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#e50914" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #0a0a0c;
+      --bg-card: #141418;
+      --accent-red: #e50914;
+      --accent-red-glow: rgba(229, 9, 20, 0.35);
+      --text-white: #ffffff;
+      --text-gray: #a1a1aa;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-red: rgba(229, 9, 20, 0.4);
+      --gold: #f59e0b;
+      --silver: #cbd5e1;
+      --bronze: #b45309;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg-main); color: var(--text-white); min-height: 100vh; padding-bottom: 90px; }
+    header { position: sticky; top: 0; z-index: 40; background: rgba(10, 10, 12, 0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-subtle); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; cursor: pointer; }
+    .brand-box { width: 38px; height: 38px; border-radius: 10px; background: var(--accent-red); display: grid; place-items: center; box-shadow: 0 0 14px var(--accent-red-glow); }
+    .search-input { width: 100%; max-width: 240px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: #fff; padding: 8px 12px; border-radius: 12px; font-size: 0.85rem; outline: none; }
+    .search-input:focus { border-color: var(--accent-red); }
+    main { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    .section { margin-bottom: 26px; }
+    .section-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .h-scroll { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+    .h-scroll::-webkit-scrollbar { display: none; }
+    .continue-card { min-width: 230px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; overflow: hidden; cursor: pointer; flex-shrink: 0; }
+    .continue-thumb { height: 120px; background-size: cover; background-position: center; position: relative; }
+    .bar { position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,.2); }
+    .bar > i { display: block; height: 100%; background: var(--accent-red); }
+    .continue-body { padding: 10px; }
+    .continue-body h4 { font-size: .9rem; margin-bottom: 3px; }
+    .continue-body p { font-size: .75rem; color: var(--text-gray); }
+    .poster-card { width: 152px; min-width: 152px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; overflow: hidden; cursor: pointer; flex-shrink: 0; transition: .2s; }
+    .poster-card:hover { border-color: var(--accent-red); transform: translateY(-2px); }
+    .poster-img { height: 210px; background-size: cover; background-position: center; position: relative; }
+    .badge-live { position: absolute; top: 8px; right: 8px; background: var(--accent-red); color: #fff; font-size: .7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .badge-rate { position: absolute; top: 8px; left: 8px; background: var(--gold); color: #000; font-size: .7rem; font-weight: 800; padding: 2px 7px; border-radius: 8px; }
+    .badge-hd { position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,.75); border: 1px solid rgba(255,255,255,.25); font-size: .68rem; padding: 2px 6px; border-radius: 6px; }
+    .rank { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; color: #000; font-size: .9rem; }
+    .r1 { background: var(--gold); } .r2 { background: var(--silver); } .r3 { background: var(--bronze); color: #fff; } .rn { background: var(--accent-red); color: #fff; }
+    .poster-body { padding: 9px; }
+    .poster-title { font-size: .86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 5px; }
+    .poster-meta { display: flex; justify-content: space-between; font-size: .73rem; color: var(--text-gray); }
+    .type-tag { border: 1px solid var(--border-red); background: rgba(229, 9, 20, 0.14); color: #fff; padding: 1px 6px; border-radius: 6px; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal.open { display: flex; }
+    .modal-box { width: 100%; max-width: 680px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 18px; overflow: hidden; }
+    .modal-top { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border-subtle); }
+    .close-btn { background: var(--accent-red); color: #fff; border: 0; border-radius: 10px; padding: 6px 12px; font-weight: 700; cursor: pointer; }
+    .player-wrap { aspect-ratio: 16/9; background: #000; }
+    .player-wrap iframe, .player-wrap video { width: 100%; height: 100%; border: 0; }
+    .modal-info { padding: 14px 16px; color: var(--text-gray); font-size: .88rem; line-height: 1.6; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(18,18,22,.95); backdrop-filter: blur(12px); border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-around; padding: 10px 6px; z-index: 50; }
+    nav button { background: none; border: 0; color: var(--text-gray); font-weight: 700; font-size: .82rem; cursor: pointer; }
+    nav button.active { color: var(--accent-red); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" onclick="resetHome()">
+      <div class="brand-box">▶</div>
+      <div>Mala <span>Anime</span></div>
+    </div>
+    <input id="search" class="search-input" type="search" placeholder="ل ئەنیمی بگەڕێ..." oninput="renderAll()" />
+  </header>
+
+  <main>
+    <section class="section" id="secContinue">
+      <div class="section-title">⏯ بەردەوامبوون ل سەر سەیرکرنێ</div>
+      <div class="h-scroll" id="continueList"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">🔴 نۆکە دهێتە سەیرکرن</div>
+      <div class="h-scroll" id="liveList"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">🏆 Top 10 ئەنیمی</div>
+      <div class="h-scroll" id="topList"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">✨ تازەترین زێدەکری</div>
+      <div class="h-scroll" id="allList"></div>
+    </section>
+  </main>
+
+  <div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+      <div class="modal-top">
+        <strong id="mTitle"></strong>
+        <button class="close-btn" type="button" onclick="closeModal()">داخە</button>
+      </div>
+      <div class="player-wrap" id="playerWrap"></div>
+      <div class="modal-info" id="mDesc"></div>
+    </div>
+  </div>
+
+  <nav>
+    <button type="button" class="active" onclick="setTab('all', this)">سەرەکی</button>
+    <button type="button" onclick="setTab('series', this)">زنجیرە</button>
+    <button type="button" onclick="setTab('movie', this)">فیلم</button>
+  </nav>
+
+  <script>
+    const ANIME = [
+      { id: 1, title: 'Solo Leveling', type: 'series', tag: 'TV', rate: '9.4', views: '120K', live: true, img: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=500&q=70', desc: 'چیرۆکا سونگ جین-وو دەمێ دبیتە ب هێزترین ڕاوکەر.', video: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4' },
+      { id: 2, title: 'Jujutsu Kaisen', type: 'series', tag: 'TV', rate: '9.1', views: '98K', live: false, img: 'https://images.unsplash.com/photo-1618336753974-aae8e04506aa?auto=format&fit=crop&w=500&q=70', desc: 'شەڕێ قوتابیان دژی نەفرەتان ل ناڤ تاریکییێ.', video: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4' },
+      { id: 3, title: 'Your Name', type: 'movie', tag: 'MOVIE', rate: '9.2', views: '85K', live: true, img: 'https://images.unsplash.com/photo-1541562232579-512a21360020?auto=format&fit=crop&w=500&q=70', desc: 'دوو گەنج ژ دوور ئێک دبینن د خەونان دا.', video: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4' },
+      { id: 4, title: 'Attack on Titan', type: 'series', tag: 'TV', rate: '9.5', views: '210K', live: false, img: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=500&q=70', desc: 'مرۆڤایەتی ل پشت دیواران شەڕێ مانێ دکەت.', video: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4' }
+    ];
+
+    let currentTab = 'all';
+    let progress = {};
+    try { progress = JSON.parse(localStorage.getItem('mala_progress') || '{}'); } catch (e) {}
+
+    function saveProgress() {
+      try { localStorage.setItem('mala_progress', JSON.stringify(progress)); } catch (e) {}
+    }
+
+    function escapeAttr(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function resetHome() {
+      currentTab = 'all';
+      document.getElementById('search').value = '';
+      document.querySelectorAll('nav button').forEach((b, i) => b.classList.toggle('active', i === 0));
+      renderAll();
+    }
+
+    function setTab(tab, btn) {
+      currentTab = tab;
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderAll();
+    }
+
+    function cardHTML(item, rank = null) {
+      const rankClass = rank === 1 ? 'r1' : rank === 2 ? 'r2' : rank === 3 ? 'r3' : 'rn';
+      const safeImg = escapeAttr(item.img);
+      return `
+        <div class="poster-card" onclick="openAnime(${item.id})">
+          <div class="poster-img" style="background-image:url('${safeImg}')">
+            ${rank !== null ? `<div class="rank ${rankClass}">${rank}</div>`
+                   : item.live ? `<div class="badge-live">LIVE</div>` : ''}
+            <div class="badge-rate">★ ${escapeAttr(item.rate)}</div>
+            <div class="badge-hd">HD</div>
+          </div>
+          <div class="poster-body">
+            <div class="poster-title">${escapeAttr(item.title)}</div>
+            <div class="poster-meta">
+              <span class="type-tag">${escapeAttr(item.tag)}</span>
+              <span>👁 ${escapeAttr(item.views)}</span>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderAll() {
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const list = ANIME.filter(a => (currentTab === 'all' || a.type === currentTab) && a.title.toLowerCase().includes(q));
+
+      const contItems = ANIME.filter(a => Object.prototype.hasOwnProperty.call(progress, String(a.id)));
+      document.getElementById('secContinue').style.display = contItems.length ? 'block' : 'none';
+      document.getElementById('continueList').innerHTML = contItems.map(a => {
+        const pct = Math.max(0, Math.min(100, Number(progress[String(a.id)]) || 0));
+        return `
+          <div class="continue-card" onclick="openAnime(${a.id})">
+            <div class="continue-thumb" style="background-image:url('${escapeAttr(a.img)}')">
+              <div class="bar"><i style="width:${pct}%"></i></div>
+            </div>
+            <div class="continue-body">
+              <h4>${escapeAttr(a.title)}</h4>
+              <p>${pct}% هاتییە سەیرکرن</p>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('liveList').innerHTML = list.filter(a => a.live).map(a => cardHTML(a)).join('') || '<p style="color:var(--text-gray)">نۆکە پەخش نینە</p>';
+      document.getElementById('topList').innerHTML = list.map((a, i) => cardHTML(a, i + 1)).join('');
+      document.getElementById('allList').innerHTML = list.map(a => cardHTML(a)).join('');
+    }
+
+    function openAnime(id) {
+      const item = ANIME.find(a => a.id === id);
+      if (!item) return;
+      document.getElementById('mTitle').textContent = item.title;
+      document.getElementById('mDesc').textContent = item.desc;
+      const wrap = document.getElementById('playerWrap');
+      wrap.innerHTML = '';
+      const vid = document.createElement('video');
+      vid.controls = true;
+      vid.autoplay = true;
+      vid.playsInline = true;
+      vid.src = item.video;
+      wrap.appendChild(vid);
+      document.getElementById('modal').classList.add('open');
+      const key = String(id);
+      progress[key] = Math.min(100, (Number(progress[key]) || 15) + 20);
+      saveProgress();
+      renderAll();
+    }
+
+    function closeModal() {
+      const wrap = document.getElementById('playerWrap');
+      const vid = wrap.querySelector('video');
+      if (vid) { vid.pause(); vid.removeAttribute('src'); vid.load(); }
+      wrap.innerHTML = '';
+      document.getElementById('modal').classList.remove('open');
+      renderAll();
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    renderAll();
+  </script>
+</body>
+</html>
